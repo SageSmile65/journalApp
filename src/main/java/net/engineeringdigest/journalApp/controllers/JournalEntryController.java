@@ -1,8 +1,13 @@
 package net.engineeringdigest.journalApp.controllers;
 
+import lombok.RequiredArgsConstructor;
 import net.engineeringdigest.journalApp.Entity.JournalEntry;
+import net.engineeringdigest.journalApp.services.JournalEntryService;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -11,31 +16,32 @@ import java.util.Map;
 @RequestMapping("/journal")
 public class JournalEntryController {
 
-    Map<Long, JournalEntry> journalEntries = new HashMap<>();
+    @Autowired
+    private JournalEntryService journalEntryService;
 
     @GetMapping
     public ArrayList<JournalEntry> getJournalEntry() {
-        return new ArrayList<>(journalEntries.values());
+        return journalEntryService.getAllJournalEntries();
     }
 
     @PostMapping
     public void writeJournalEntry(@RequestBody JournalEntry journalEntry) {
-        long id =  journalEntry.getId();
-        journalEntries.put(id, journalEntry);
+        journalEntry.setDate(LocalDateTime.now());
+        journalEntryService.saveEntry(journalEntry);
     }
 
-    @GetMapping("/{id}")
-    public JournalEntry getJournalEntry(@PathVariable long id) {
-        return journalEntries.get(id);
+    @GetMapping("id/{id}")
+    public JournalEntry getJournalEntry(@PathVariable ObjectId id) {
+        return journalEntryService.getJournalEntryById(id);
     }
 
-    @DeleteMapping("/{id}")
-    public void deleteJournalEntry(@PathVariable long id) {
-        journalEntries.remove(id);
+    @DeleteMapping("id/{id}")
+    public void deleteJournalEntry(@PathVariable ObjectId id) {
+        journalEntryService.deleteEntryById(id);
     }
 
-    @PutMapping("/{id}")
-    public void updateJournalEntry(@PathVariable long id,@RequestBody JournalEntry journalEntry) {
-        journalEntries.put(id, journalEntry);
+    @PutMapping("id/{id}")
+    public void updateJournalEntry(@PathVariable ObjectId id,@RequestBody JournalEntry journalEntry) {
+        journalEntryService.updateJournalEntry(id, journalEntry);
     }
 }
