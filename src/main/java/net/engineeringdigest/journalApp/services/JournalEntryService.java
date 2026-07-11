@@ -34,13 +34,16 @@ public class JournalEntryService {
 
     public void updateJournalEntry(ObjectId id,JournalEntry newEntry) {
         JournalEntry old = journalEntryRepository.findById(id).orElse(null);
-        if(old == null) {
+        if(old != null) {
             if(old.getTitle() != null && !old.getTitle().equals("")) {
                 old.setTitle(newEntry.getTitle());
             }
             if(old.getContent() != null && !old.getContent().equals("")) {
                 old.setContent(newEntry.getContent());
             }
+        }
+        if(old == null) {
+            throw new RuntimeException("JournalEntry with id " + id + " does not exist");
         }
         journalEntryRepository.save(old);
     }

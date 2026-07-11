@@ -1,10 +1,13 @@
 package net.engineeringdigest.journalApp.controllers;
 
 import lombok.RequiredArgsConstructor;
+import lombok.var;
 import net.engineeringdigest.journalApp.Entity.JournalEntry;
 import net.engineeringdigest.journalApp.services.JournalEntryService;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -20,28 +23,48 @@ public class JournalEntryController {
     private JournalEntryService journalEntryService;
 
     @GetMapping
-    public ArrayList<JournalEntry> getJournalEntry() {
-        return journalEntryService.getAllJournalEntries();
+    public ResponseEntity<ArrayList<JournalEntry>> getJournalEntry() {
+        ArrayList<JournalEntry> all = journalEntryService.getAllJournalEntries();
+        if(all == null){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        else return new ResponseEntity(all,HttpStatus.OK);
     }
 
     @PostMapping
-    public void writeJournalEntry(@RequestBody JournalEntry journalEntry) {
+    public ResponseEntity<JournalEntry> writeJournalEntry(@RequestBody JournalEntry journalEntry) {
         journalEntry.setDate(LocalDateTime.now());
         journalEntryService.saveEntry(journalEntry);
+        return new ResponseEntity<>(journalEntry, HttpStatus.CREATED);
     }
 
     @GetMapping("id/{id}")
-    public JournalEntry getJournalEntry(@PathVariable ObjectId id) {
-        return journalEntryService.getJournalEntryById(id);
+    public ResponseEntity<JournalEntry> getJournalEntry(@PathVariable ObjectId id) {
+        JournalEntry journalEntry =  journalEntryService.getJournalEntryById(id);
+        if(journalEntry == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        else return ResponseEntity.ok(journalEntry);
     }
 
     @DeleteMapping("id/{id}")
-    public void deleteJournalEntry(@PathVariable ObjectId id) {
+    public ResponseEntity<?> deleteJournalEntry(@PathVariable ObjectId id) {
+        JournalEntry journalEntry =  journalEntryService.getJournalEntryById(id);
+        if(journalEntry == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
         journalEntryService.deleteEntryById(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("id/{id}")
-    public void updateJournalEntry(@PathVariable ObjectId id,@RequestBody JournalEntry journalEntry) {
-        journalEntryService.updateJournalEntry(id, journalEntry);
+    public ResponseEntity<?> updateJournalEntry(@PathVariable ObjectId id,@RequestBody JournalEntry journalEntry) {
+        try{
+            journalEntryService.updateJournalEntry(id, journalEntry);
+            return new ResponseEntity<>(journalEntryService.getJournalEntryById(id),HttpStatus.OK);
+        }
+        catch(Exception e){
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
     }
 }
