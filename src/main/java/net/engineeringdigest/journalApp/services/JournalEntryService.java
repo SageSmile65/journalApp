@@ -1,7 +1,10 @@
 package net.engineeringdigest.journalApp.services;
 
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import net.engineeringdigest.journalApp.Entity.JournalEntry;
+import net.engineeringdigest.journalApp.Entity.User;
 import net.engineeringdigest.journalApp.repos.JournalEntryRepository;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +17,16 @@ import java.util.ArrayList;
 public class JournalEntryService {
 
     @Autowired
+    private UserService userService;
+    @Autowired
     private JournalEntryRepository journalEntryRepository;
 
-    public void saveEntry(JournalEntry journalEntry) {
+    public void saveEntry(JournalEntry journalEntry,String username) {
+        User user = userService.getUserByName(username);
+        journalEntry.setDate(LocalDateTime.now());
+        user.getJournalEntries().add(journalEntry);
         journalEntryRepository.save(journalEntry);
+        userService.saveUser(user);
     }
 
     public JournalEntry getJournalEntryById(ObjectId journalEntryId) {
@@ -28,7 +37,10 @@ public class JournalEntryService {
         return new ArrayList<>(journalEntryRepository.findAll());
     }
 
-    public void deleteEntryById(ObjectId journalEntryId) {
+    public void deleteEntryById(ObjectId journalEntryId,String username) {
+        User user = userService.getUserByName(username);
+        user.getJournalEntries().remove(getJournalEntryById(journalEntryId));
+        userService.saveUser(user);
         journalEntryRepository.deleteById(journalEntryId);
     }
 

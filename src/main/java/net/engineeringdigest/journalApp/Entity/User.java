@@ -1,6 +1,7 @@
 package net.engineeringdigest.journalApp.Entity;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
@@ -9,9 +10,11 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Document(collection = "user")
 @Data
+@NoArgsConstructor
 public class User {
     @Id
     private ObjectId id;
@@ -24,5 +27,5 @@ public class User {
     private String password;
 
     @DBRef
-    private ArrayList<JournalEntry> journalEntries;
+    private List<JournalEntry> journalEntries = new ArrayList<>();
 }

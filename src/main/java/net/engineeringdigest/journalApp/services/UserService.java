@@ -20,6 +20,10 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public User getUserByName(String username) {
+        return userRepository.findByUsername(username);
+    }
+
     public User getUserById(ObjectId userId) {
         return userRepository.findById(userId).orElse(null);
     }

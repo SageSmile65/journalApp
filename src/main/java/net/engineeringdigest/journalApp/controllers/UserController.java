@@ -2,6 +2,7 @@ package net.engineeringdigest.journalApp.controllers;
 
 
 import net.engineeringdigest.journalApp.Entity.User;
+import net.engineeringdigest.journalApp.repos.UserRepository;
 import net.engineeringdigest.journalApp.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,8 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
 
     @GetMapping
     public ResponseEntity<?> getAllUsers() {
